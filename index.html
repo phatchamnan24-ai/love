@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Heart of Love Animation</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #f0f2f5;
+      font-family: system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+    }
+
+    /* ក្ដារបង្ហាញរួម */
+    .container {
+      position: relative;
+      width: 700px;
+      height: 450px;
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      display: flex;
+      align-items: center;
+      padding: 40px;
+      overflow: hidden;
+    }
+
+    /* === តួអង្គខាងឆ្វេង (Character "Biu") === */
+    .character-box {
+      position: absolute;
+      left: 50px;
+      bottom: 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 10;
+    }
+
+    /* តួអង្គគំនូរក្បាលមូល */
+    .character {
+      position: relative;
+      width: 90px;
+      height: 110px;
+    }
+
+    .head {
+      width: 70px;
+      height: 62px;
+      border: 3.5px solid #000;
+      border-radius: 50% 50% 48% 48%;
+      background: #fff;
+      position: absolute;
+      top: 0;
+      left: 10px;
+    }
+
+    .eye {
+      width: 4.5px;
+      height: 4.5px;
+      background: #000;
+      border-radius: 50%;
+      position: absolute;
+      top: 32px;
+    }
+    .eye.left { left: 18px; }
+    .eye.right { left: 42px; }
+
+    .blush {
+      width: 10px;
+      height: 6px;
+      background: #ffb3b3;
+      border-radius: 50%;
+      position: absolute;
+      top: 38px;
+    }
+    .blush.left { left: 10px; }
+    .blush.right { left: 48px; }
+
+    .mouth {
+      width: 8px;
+      height: 6px;
+      border-bottom: 3px solid #000;
+      border-radius: 0 0 50% 50%;
+      position: absolute;
+      top: 34px;
+      left: 28px;
+    }
+
+    .body-drawn {
+      width: 46px;
+      height: 44px;
+      border: 3.5px solid #000;
+      border-bottom: none;
+      border-radius: 22px 22px 0 0;
+      background: #fff;
+      position: absolute;
+      top: 58px;
+      left: 22px;
+    }
+
+    .arm-left {
+      width: 25px;
+      height: 12px;
+      border: 3.5px solid #000;
+      border-right: none;
+      border-radius: 8px 0 0 8px;
+      background: #fff;
+      position: absolute;
+      top: 68px;
+      left: 2px;
+      transform: rotate(-10deg);
+    }
+
+    /* ដៃបាញ់ "biu" ទៅស្តាំ */
+    .arm-right {
+      width: 38px;
+      height: 13px;
+      border: 3.5px solid #000;
+      border-radius: 0 8px 8px 0;
+      background: #fff;
+      position: absolute;
+      top: 62px;
+      left: 58px;
+      transform-origin: left center;
+      animation: shootHand 1.5s ease-in-out infinite alternate;
+    }
+
+    .leg {
+      width: 14px;
+      height: 12px;
+      border: 3.5px solid #000;
+      background: #fff;
+      position: absolute;
+      bottom: 0px;
+    }
+    .leg.left { left: 24px; border-radius: 0 0 4px 6px; }
+    .leg.right { left: 52px; border-radius: 0 0 6px 4px; }
+
+    /* អក្សរ "biu" និងបេះដូងតូចក្បែរដៃ */
+    .biu-text {
+      position: absolute;
+      top: 38px;
+      left: 92px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #000;
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      transform: rotate(-5deg);
+      animation: biuJump 0.8s ease-in-out infinite alternate;
+    }
+
+    .biu-heart {
+      position: absolute;
+      top: 25px;
+      left: 80px;
+      width: 14px;
+      height: 14px;
+      background: #ff5e7e;
+      transform: rotate(-45deg);
+      animation: heartPulse 0.6s infinite alternate;
+    }
+    .biu-heart::before, .biu-heart::after {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      background: #ff5e7e;
+      border-radius: 50%;
+    }
+    .biu-heart::before { top: -7px; left: 0; }
+    .biu-heart::after { left: 7px; top: 0; }
+
+    /* === ប្លុកបេះដូងខាងស្តាំ (Love Block Area) === */
+    .love-block {
+      position: absolute;
+      right: 60px;
+      top: 30px;
+      width: 320px;
+      height: 320px;
+      transform-style: preserve-3d;
+    }
+
+    /* គ្រាប់បេះដូងតូចៗហោះ */
+    .mini-heart {
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      background: #c40908;
+      transform: rotate(-45deg) scale(0); /* ចាប់ផ្តើមពីតូចមើលមិនឃើញ */
+      border-radius: 0;
+      opacity: 0;
+    }
+    .mini-heart::before, .mini-heart::after {
+      content: "";
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      background: #c40908;
+      border-radius: 50%;
+    }
+    .mini-heart::before { top: -7.5px; left: 0; }
+    .mini-heart::after { left: 7.5px; top: 0; }
+
+    /* អក្សរ I Love You លោតឡើង */
+    .love-title {
+      position: absolute;
+      bottom: 30px;
+      right: 120px;
+      font-size: 2.2rem;
+      font-weight: bold;
+      color: #c40908;
+      font-family: "Georgia", serif;
+      text-shadow: 0 0 8px rgba(196, 9, 8, 0.2);
+      opacity: 0;
+      transform: translateY(15px);
+      animation: showTitle 2s ease-out forwards;
+      animation-delay: 4.8s; /* បង្ហាញបន្ទាប់ពីបេះដូងជួបគ្នាអស់ */
+    }
+
+    /* === ចលនា Animation (Keyframes) === */
+    @keyframes shootHand {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-15deg) scaleX(1.1); }
+    }
+
+    @keyframes biuJump {
+      0% { transform: translateY(0) rotate(-5deg); }
+      100% { transform: translateY(-5px) rotate(5deg); }
+    }
+
+    @keyframes heartPulse {
+      0% { transform: scale(0.9) rotate(-45deg); }
+      100% { transform: scale(1.1) rotate(-45deg); }
+    }
+
+    /* ចលនាហោះចេញពីដៃតួអង្គទៅរកទីតាំងរាងបេះដូង */
+    @keyframes flyToPosition {
+      0% {
+        top: 250px; /* ហោះចេញពីក្បែរដៃតួអង្គ */
+        left: -130px;
+        transform: rotate(-45deg) scale(0);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+        transform: rotate(-45deg) scale(1.1);
+      }
+      85% {
+        transform: rotate(-45deg) scale(1.1);
+      }
+      100% {
+        top: var(--target-y); /* ទៅដល់ទីតាំងចុងក្រោយបង្កើតជារូបរាងបេះដូង */
+        left: var(--target-x);
+        transform: rotate(-45deg) scale(1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes showTitle {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- តួអង្គខាងឆ្វេង -->
+    <div class="character-box">
+      <div class="biu-heart"></div>
+      <div class="biu-text">Nhom</div>
+      <div class="character">
+        <div class="head">
+          <div class="eye left"></div>
+          <div class="eye right"></div>
+          <div class="blush left"></div>
+          <div class="blush right"></div>
+          <div class="mouth"></div>
+        </div>
+        <div class="arm-left"></div>
+        <div class="body-drawn"></div>
+        <div class="arm-right"></div>
+        <div class="leg left"></div>
+        <div class="leg right"></div>
+      </div>
+    </div>
+
+    <!-- តំបន់បេះដូងខាងស្តាំ -->
+    <div class="love-block" id="SlBlock"></div>
+
+    <!-- អក្សរលោតតាមក្រោយ -->
+    <div class="love-title">Sl yg</div>
+  </div>
+
+  <script>
+    const loveBlock = document.getElementById("SlBlock");
+
+    // កំណត់ទិន្នន័យ (X, Y) នៃគ្រាប់បេះដូងនីមួយៗដើម្បីផ្គុំជារូបបេះដូងធំ (Grid ផ្អែកលើបេះដូង [image_4.png])
+    const heartShapeCoords = [
+      // ជួរទី១ (លើគេបង្អស់)
+      { x: 70, y: 30 }, { x: 90, y: 30 }, { x: 110, y: 30 },
+      { x: 190, y: 30 }, { x: 210, y: 30 }, { x: 230, y: 30 },
+
+      // ជួរទី២
+      { x: 50, y: 50 }, { x: 70, y: 50 }, { x: 90, y: 50 }, { x: 110, y: 50 }, { x: 130, y: 50 },
+      { x: 170, y: 50 }, { x: 190, y: 50 }, { x: 210, y: 50 }, { x: 230, y: 50 }, { x: 250, y: 50 },
+
+      // ជួរទី៣
+      { x: 30, y: 70 }, { x: 50, y: 70 }, { x: 70, y: 70 }, { x: 90, y: 70 }, { x: 110, y: 70 },
+      { x: 130, y: 70 }, { x: 150, y: 70 }, { x: 170, y: 70 }, { x: 190, y: 70 }, { x: 210, y: 70 },
+      { x: 230, y: 70 }, { x: 250, y: 70 }, { x: 270, y: 70 },
+
+      // ជួរទី៤
+      { x: 30, y: 90 }, { x: 50, y: 90 }, { x: 70, y: 90 }, { x: 90, y: 90 }, { x: 110, y: 90 },
+      { x: 130, y: 90 }, { x: 150, y: 90 }, { x: 170, y: 90 }, { x: 190, y: 90 }, { x: 210, y: 90 },
+      { x: 230, y: 90 }, { x: 250, y: 90 }, { x: 270, y: 90 },
+
+      // ជួរទី៥
+      { x: 50, y: 110 }, { x: 70, y: 110 }, { x: 90, y: 110 }, { x: 110, y: 110 }, { x: 130, y: 110 },
+      { x: 150, y: 110 }, { x: 170, y: 110 }, { x: 190, y: 110 }, { x: 210, y: 110 }, { x: 230, y: 110 },
+      { x: 250, y: 110 },
+
+      // ជួរទី៦
+      { x: 70, y: 130 }, { x: 90, y: 130 }, { x: 110, y: 130 }, { x: 130, y: 130 }, { x: 150, y: 130 },
+      { x: 170, y: 130 }, { x: 190, y: 130 }, { x: 210, y: 130 }, { x: 230, y: 130 },
+
+      // ជួរទី៧
+      { x: 90, y: 150 }, { x: 110, y: 150 }, { x: 130, y: 150 }, { x: 150, y: 150 }, { x: 170, y: 150 },
+      { x: 190, y: 150 }, { x: 210, y: 150 },
+
+      // ជួរទី៨
+      { x: 110, y: 170 }, { x: 130, y: 170 }, { x: 150, y: 170 }, { x: 170, y: 170 }, { x: 190, y: 170 },
+
+      // ជួរទី៩
+      { x: 130, y: 190 }, { x: 150, y: 190 }, { x: 170, y: 190 },
+
+      // ជួរទី១០ (ចុងស្រួចខាងក្រោម)
+      { x: 150, y: 210 }
+    ];
+
+    // បង្កើត និងបង្ហោះគ្រាប់បេះដូងតូចៗចេញមកម្តងមួយៗ
+    heartShapeCoords.forEach((coord, index) => {
+      const heart = document.createElement("div");
+      heart.className = "mini-heart";
+      
+      // កំណត់ទីតាំងគោលដៅឱ្យបេះដូងនីមួយៗ
+      heart.style.setProperty("--target-x", `${coord.x}px`);
+      heart.style.setProperty("--target-y", `${coord.y}px`);
+      
+      // កំណត់ចលនាហោះដោយមាន Delay ខុសគ្នា (ហោះម្តងមួយៗបន្តគ្នាពីឆ្វេងទៅស្តាំ)
+      const duration = 1.2; // រយៈពេលហោះ (វិនាទី)
+      const delay = index * 0.06; // Delay ដើម្បីឱ្យឃើញហោះបន្តកន្ទុយគ្នា
+      heart.style.animation = `flyToPosition ${duration}s ease-out ${delay}s forwards`;
+
+      loveBlock.appendChild(heart);
+    });
+  </script>
+</body>
+</html>
